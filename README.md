@@ -3,8 +3,22 @@
 **Find what's missing.** ContextGap AI helps people identify unclear
 instructions, missing details, ambiguities, and contradictions in messages.
 
-> **Release status:** v1.0.0 is being prepared; this repository has not been
-> published and the hosted application is not approved for public use.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20ContextGap%20AI-7C3AED?style=for-the-badge&logo=render&logoColor=white)](https://contextgap-ai.onrender.com/)
+
+[![Python 3.14.6](https://img.shields.io/badge/Python-3.14.6-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Flask 3.1.3](https://img.shields.io/badge/Flask-3.1.3-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Gemini API](https://img.shields.io/badge/AI-Gemini%20API-4285F4?style=flat-square)](https://ai.google.dev/gemini-api/docs)
+[![Render](https://img.shields.io/badge/Deployment-Render-46E3B7?style=flat-square&logo=render&logoColor=black)](https://render.com/)
+[![GitHub repository](https://img.shields.io/badge/GitHub-Repository-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Emmanuel774/ContextGap-AI)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+
+> **v1.0.0 release preparation:** The GitHub repository is public and the live
+> demo is deployed. The release tag is pending final review. Google's current
+> Gemini API terms appear incompatible with this project's broad consumer
+> communication use; deployment does not establish provider eligibility.
+> Review [provider eligibility and data handling](#provider-eligibility-and-data-handling--review-before-use)
+> before using or promoting the demo. MIT is approved and included; the local
+> release commit/tag are not pushed.
 
 ## Features
 
@@ -101,12 +115,12 @@ submit sensitive, confidential, or personal information.
 not be directed to or likely accessed by people under 18, limit use to
 professional/business purposes rather than consumer use, and require paid
 services for API clients available in the EEA, Switzerland, or United Kingdom.
-This project is intended for broad everyday communication use. Confirm the
-provider terms, product eligibility, age scope, and regional requirements
-before connecting a real user-facing deployment. This repository does not
-claim that the current product or model configuration is approved for those
-uses. These terms were checked on 2026-12-27 and can change. No billing has
-been enabled.
+This project is intended for broad everyday communication use. The live demo
+is deployed, but this audit cannot confirm that its audience, regions, or
+Gemini service tier meet those requirements. Confirm eligibility and provider
+configuration before inviting real users. These terms were checked on
+2026-12-27 and can change. Do not submit sensitive, confidential, or personal
+information.
 
 ## Configuration and usage controls
 
@@ -157,9 +171,12 @@ responses; do not use live user data for screenshots or tests.
 `render.yaml` defines a Render Python web service with Gunicorn, a health check,
 HTTPS-only session cookies, a generated Flask session secret, a manually
 provided Gemini key, and automatic deployments disabled. It specifies one
-worker because request limits and chat state are process-local. Review this
-configuration and resolve the provider-eligibility blocker before creating or
-deploying a service. No deployment has been performed.
+worker because request limits and chat state are process-local. The live demo
+is hosted at <https://contextgap-ai.onrender.com/>; its root page and
+`/healthz` returned HTTP 200 during this release review. The live Render
+environment and Gemini billing tier are not inspectable from this repository,
+so compare the deployed service settings with this Blueprint before relying on
+its cost or privacy configuration.
 
 The health endpoint is `GET /healthz`. For a different host, use its supported
 Python 3.14.6 runtime, provide secrets through that host's secret manager, serve
@@ -170,12 +187,13 @@ shared storage.
 ## Developer and support
 
 ContextGap AI is an independent project by **Emmanuel**. No personal email,
-phone number, or location is published in this repository. Public project
-support and GitHub issue links are configurable with
+phone number, or location is published in project files. Use the public
+[GitHub repository](https://github.com/Emmanuel774/ContextGap-AI) or its
+[Issues page](https://github.com/Emmanuel774/ContextGap-AI/issues) for project
+support. The app's support and GitHub links are configurable with
 `CONTEXTGAP_SUPPORT_NAME`, `CONTEXTGAP_SUPPORT_URL`, and
-`CONTEXTGAP_GITHUB_URL`; they are blank by default, so the app does not expose
-an unconfigured or personal contact channel. Support links open a channel but
-do not submit or forward chat content.
+`CONTEXTGAP_GITHUB_URL`; URL settings are blank by default. Support links open
+a channel but do not submit or forward chat content.
 
 ## Known limitations
 
@@ -195,7 +213,4 @@ do not submit or forward chat content.
 
 ## License
 
-No license has been selected or included. The repository is not yet licensed
-for public reuse. A permissive MIT License is recommended for approval; do not
-assume permission to reuse or redistribute the code until the owner approves
-and a license file is added.
+This project is released under the [MIT License](LICENSE).
