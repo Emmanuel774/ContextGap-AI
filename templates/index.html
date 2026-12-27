@@ -9,8 +9,12 @@
 
     <title>ContextGap AI — Clarity starts here.</title>
 
+    <link rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='favicon.svg') }}">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/chat.css') }}">
 </head>
 
 <body>
@@ -96,8 +100,12 @@
             </div>
 
             <p class="privacy-note">
-                Your message is processed by Google Gemini.
-                Avoid submitting confidential or personal information.
+                Your message is sent to Google Gemini. Data practices depend on
+                the service tier; unpaid services may use prompts and responses
+                to improve Google products and may include human review. Read
+                the <a href="https://aistudio.google.com/docs/terms"
+                       target="_blank" rel="noopener noreferrer">Gemini API terms</a>.
+                Do not submit sensitive, confidential, or personal information.
             </p>
 
         </section>
@@ -111,10 +119,20 @@
 
         <section id="results" hidden>
 
-            <div class="results-header">
+            <div class="results-header" id="studioAnalyze" tabindex="-1">
                 <span class="eyebrow">ANALYSIS COMPLETE</span>
-                <h2>Your clarity report</h2>
+                <h2>Context Studio</h2>
+                <p>One workspace for understanding, repairing, and resolving a message.</p>
             </div>
+
+            <nav class="studio-nav" aria-label="Context Studio tools">
+                <a href="#studioAnalyze">Analyze</a>
+                <a href="#studioDna">Context DNA</a>
+                <a href="#studioRepair">Clarity Repair</a>
+                <a href="#studioGapMap">GapMap</a>
+                <a href="#studioWhatIf">What If Simulator</a>
+                <a href="#studioResolver">Conversation Resolver</a>
+            </nav>
 
             <article class="result-card clarity-card">
 
@@ -172,6 +190,234 @@
 
             </div>
 
+            <section
+                id="studioDna"
+                class="analysis-extras"
+                aria-label="Context DNA: stated facts, interpretations, assumptions, and readiness"
+                tabindex="-1"
+            >
+                <article class="result-card assumption-card">
+                    <h3>Context DNA</h3>
+                    <p class="section-hint">
+                        Separate what the message states from interpretations,
+                        unsupported assumptions, and details needing confirmation.
+                    </p>
+                    <div class="assumption-grid">
+                        <div class="assumption-category explicit-facts">
+                            <h4>Explicitly stated facts</h4>
+                            <ul id="explicitFactsList"></ul>
+                        </div>
+                        <div class="assumption-category interpretations">
+                            <h4>Reasonable interpretations</h4>
+                            <ul id="interpretationsList"></ul>
+                        </div>
+                        <div class="assumption-category assumptions">
+                            <h4>Unsupported assumptions</h4>
+                            <ul id="assumptionsList"></ul>
+                        </div>
+                        <div class="assumption-category confirmation">
+                            <h4>Needs confirmation</h4>
+                            <ul id="confirmationList"></ul>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="result-card readiness-card">
+                    <div class="readiness-heading">
+                        <h3>Ready to act?</h3>
+                        <span id="readinessBadge" class="readiness-badge" aria-live="polite"></span>
+                    </div>
+                    <p class="section-hint">Based on information available in this message.</p>
+                    <h4>Why</h4>
+                    <ul id="readinessReasons"></ul>
+                    <h4>Blockers</h4>
+                    <ul id="readinessBlockers"></ul>
+                </article>
+
+                <article class="result-card minimum-questions-card">
+                    <h3>Minimum questions</h3>
+                    <p class="section-hint">
+                        The smallest practical set that covers the important gaps.
+                    </p>
+                    <ul id="minimumQuestionsList"></ul>
+                </article>
+            </section>
+
+            <section
+                id="studioRepair"
+                class="result-card repair-card"
+                aria-labelledby="repairHeading"
+                tabindex="-1"
+            >
+                <div class="repair-heading">
+                    <span class="eyebrow">CLARITY REPAIR</span>
+                    <h3 id="repairHeading">Complete only what you know</h3>
+                    <p>
+                        Add confirmed details or mark them unknown.
+                        Nothing will be guessed or silently filled in.
+                    </p>
+                </div>
+
+                <div class="repair-progress">
+                    <div class="repair-progress-meta">
+                        <span>Details resolved</span>
+                        <span id="repairProgressLabel" aria-live="polite">
+                            0 of 0 resolved
+                        </span>
+                    </div>
+                    <div
+                        id="repairProgressTrack"
+                        class="repair-progress-track"
+                        role="progressbar"
+                        aria-label="Missing details confirmed or marked unknown"
+                        aria-valuemin="0"
+                        aria-valuemax="0"
+                        aria-valuenow="0"
+                        aria-valuetext="0 of 0 details resolved"
+                    >
+                        <span id="repairProgressBar" class="repair-progress-bar"></span>
+                    </div>
+                </div>
+
+                <div id="repairFields" class="repair-fields"></div>
+                <p id="repairFormError" class="repair-form-error" role="alert" hidden></p>
+
+                <button id="buildRepairBtn" class="primary-button" type="button">
+                    Build and reassess draft
+                </button>
+
+                <div id="repairOutcome" class="repair-outcome" hidden>
+                    <h4>Before and after</h4>
+                    <div class="repair-comparison">
+                        <article class="comparison-pane">
+                            <h5>Original message</h5>
+                            <pre id="repairBefore"></pre>
+                        </article>
+                        <article class="comparison-pane">
+                            <h5>Repaired draft <span>Added text is highlighted</span></h5>
+                            <pre id="repairAfter"></pre>
+                            <button id="copyRepairedBtn" class="text-button" type="button">
+                                Copy repaired message
+                            </button>
+                        </article>
+                    </div>
+                    <div class="repair-unresolved">
+                        <h4>Unresolved communication gaps</h4>
+                        <ul id="repairUnresolvedList"></ul>
+                    </div>
+                    <p
+                        id="repairReassessmentStatus"
+                        class="repair-reassessment-status"
+                        role="status"
+                        hidden
+                    ></p>
+                </div>
+            </section>
+
+            <section id="studioGapMap" class="result-card studio-tool-card"
+                     aria-labelledby="gapMapHeading" tabindex="-1">
+                <div class="studio-tool-heading">
+                    <h3 id="gapMapHeading">GapMap</h3>
+                    <p class="section-hint">
+                        Follow the message to its explicit instructions, missing
+                        details, dependencies, blockers, and questions.
+                    </p>
+                </div>
+                <svg
+                    id="gapMapSvg"
+                    class="gapmap-svg"
+                    viewBox="0 0 400 620"
+                    role="img"
+                    aria-labelledby="gapMapSvgTitle gapMapSvgDescription"
+                >
+                    <title id="gapMapSvgTitle">Communication GapMap</title>
+                    <desc id="gapMapSvgDescription">
+                        A visual map of the analyzed message and its communication gaps.
+                    </desc>
+                </svg>
+                <p id="gapMapEmpty" class="section-hint" hidden>
+                    Analyze a message to generate its GapMap.
+                </p>
+            </section>
+
+            <section id="studioWhatIf" class="result-card studio-tool-card"
+                     aria-labelledby="whatIfHeading" tabindex="-1">
+                <div class="studio-tool-heading">
+                    <h3 id="whatIfHeading">What If Simulator</h3>
+                    <p class="section-hint">
+                        Explore a hypothetical detail without changing the original
+                        analysis or marking that detail as confirmed.
+                    </p>
+                </div>
+                <label for="whatIfDetail">What if this detail were true?</label>
+                <input id="whatIfDetail" type="text" maxlength="1000"
+                       placeholder="Example: The report is due Friday at 5 PM">
+                <p class="studio-privacy-note">
+                    This hypothetical scenario is sent to Google Gemini for one
+                    additional analysis request and counts toward the AI usage limit.
+                </p>
+                <button id="runWhatIfBtn" class="primary-button" type="button">
+                    Simulate scenario
+                </button>
+                <p id="whatIfError" class="studio-error" role="alert" hidden></p>
+                <div id="whatIfResult" class="whatif-result" aria-live="polite" hidden>
+                    <h4>Hypothetical result</h4>
+                    <p id="whatIfComparison"></p>
+                    <p id="whatIfReadiness"></p>
+                    <ul id="whatIfGaps"></ul>
+                    <small>
+                        Estimate only. The scenario is not a verified fact or a
+                        change to the original message.
+                    </small>
+                </div>
+            </section>
+
+            <section id="studioResolver" class="result-card studio-tool-card"
+                     aria-labelledby="resolverHeading" tabindex="-1">
+                <div class="studio-tool-heading">
+                    <h3 id="resolverHeading">Conversation Resolver</h3>
+                    <p class="section-hint">
+                        Add a reply to the analyzed message to identify what it
+                        resolves, what remains unclear, and any contradictions.
+                    </p>
+                </div>
+                <label for="resolverFollowups">Follow-up replies</label>
+                <textarea id="resolverFollowups" maxlength="5000"
+                          placeholder="Paste one or more follow-up replies here..."></textarea>
+                <p class="studio-privacy-note">
+                    The original message and replies are sent to Google Gemini for
+                    one analysis request. Avoid sensitive information; this tool
+                    does not save the transcript.
+                </p>
+                <button id="resolveConversationBtn" class="primary-button"
+                        type="button">Resolve conversation</button>
+                <p id="resolverError" class="studio-error" role="alert" hidden></p>
+                <div id="resolverResult" class="resolver-result" aria-live="polite" hidden>
+                    <div class="readiness-heading">
+                        <h4>Resolution status</h4>
+                        <span id="resolverReadiness" class="readiness-badge"></span>
+                    </div>
+                    <div class="resolver-grid">
+                        <div>
+                            <h5>Resolved gaps</h5>
+                            <ul id="resolverResolved"></ul>
+                        </div>
+                        <div>
+                            <h5>Remaining questions</h5>
+                            <ul id="resolverRemaining"></ul>
+                        </div>
+                        <div>
+                            <h5>New ambiguities</h5>
+                            <ul id="resolverAmbiguities"></ul>
+                        </div>
+                        <div>
+                            <h5>Contradictions</h5>
+                            <ul id="resolverContradictions"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <article class="result-card reply-card">
 
                 <div class="card-header">
@@ -195,6 +441,214 @@
 
     </main>
 
+    <button
+        id="cmLauncher"
+        class="cm-launcher"
+        type="button"
+        aria-label="Open ContextMate AI"
+        aria-controls="cmPanel"
+        aria-expanded="false"
+    >
+        <span class="cm-launcher-icon" aria-hidden="true">✦</span>
+        <span>Ask ContextMate</span>
+    </button>
+
+    <section
+        id="cmPanel"
+        class="cm-panel"
+        role="dialog"
+        aria-labelledby="cmTitle"
+        aria-describedby="cmPrivacyNote"
+        tabindex="-1"
+        hidden
+    >
+        <header class="cm-header">
+            <div class="cm-brand">
+                <span class="cm-avatar" aria-hidden="true">✦</span>
+                <div>
+                    <h2 id="cmTitle">ContextMate AI</h2>
+                    <p>Ask, learn, and untangle your thoughts.</p>
+                </div>
+            </div>
+            <div class="cm-header-actions">
+                <button id="cmExpandBtn" class="cm-icon-button" type="button"
+                        aria-label="Full-screen chat" aria-pressed="false">⛶</button>
+                <button id="cmDockBtn" class="cm-icon-button" type="button"
+                        aria-label="Dock chat as a sidebar" aria-pressed="false">◧</button>
+                <button id="cmClearBtn" class="cm-icon-button" type="button"
+                        aria-label="Clear conversation">⌫</button>
+                <button id="cmCloseBtn" class="cm-icon-button" type="button"
+                        aria-label="Close ContextMate">×</button>
+            </div>
+        </header>
+
+        <div class="cm-context-bar">
+            <div>
+                <span class="cm-context-title">Context Bridge</span>
+                <span id="cmContextBadge" class="cm-context-active" hidden>
+                    <span aria-hidden="true"></span> Context active
+                </span>
+                <p id="cmContextStatus" aria-live="polite">
+                    No analysis has been shared.
+                </p>
+            </div>
+            <div class="cm-context-actions">
+                <button id="cmShareBtn" class="cm-small-button" type="button" disabled>
+                    Share analysis
+                </button>
+                <button id="cmClearContextBtn" class="cm-small-button" type="button"
+                        hidden>Remove</button>
+            </div>
+        </div>
+        <button
+            id="cmResizeHandle"
+            class="cm-resize-handle"
+            type="button"
+            role="separator"
+            aria-label="Resize ContextMate sidebar"
+            aria-orientation="vertical"
+            aria-valuemin="320"
+            aria-valuemax="620"
+            aria-valuenow="380"
+            tabindex="0"
+        ></button>
+
+        <div class="cm-conversation">
+            <div id="cmStarter" class="cm-starter">
+                <p>What would you like help with?</p>
+                <div class="cm-starter-list">
+                    <button type="button" data-prompt="Explain this concept in simple terms.">
+                        Explain a concept
+                    </button>
+                    <button type="button" data-prompt="Help me write a clear, respectful reply.">
+                        Improve a reply
+                    </button>
+                    <button type="button" data-prompt="Translate this and explain any nuance: ">
+                        Translate with nuance
+                    </button>
+                </div>
+            </div>
+
+            <div id="cmMessages" class="cm-messages" role="log"
+                 aria-label="ContextMate conversation" aria-live="polite"
+                 aria-relevant="additions text"></div>
+            <p id="cmTyping" class="cm-typing" role="status" hidden>
+                <span class="cm-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                ContextMate is responding
+            </p>
+            <p id="cmError" class="cm-error" role="alert" hidden></p>
+        </div>
+
+        <div class="cm-composer">
+            <form id="cmForm">
+                <label class="sr-only" for="cmInput">Message ContextMate</label>
+                <textarea id="cmInput" maxlength="2000" rows="2"
+                          placeholder="Ask ContextMate anything..."></textarea>
+                <div class="cm-composer-footer">
+                    <label class="cm-language-label" for="cmLanguage">
+                        Reply in
+                    </label>
+                    <select id="cmLanguage" aria-label="ContextMate response language">
+                        <option>Match the message language</option>
+                        <option>English</option>
+                        <option>Tamil</option>
+                        <option>Hindi</option>
+                        <option>Malayalam</option>
+                        <option>Spanish</option>
+                        <option>French</option>
+                        <option>German</option>
+                        <option>Arabic</option>
+                        <option>Japanese</option>
+                        <option>Mandarin Chinese</option>
+                        <option>Portuguese</option>
+                        <option>Swahili</option>
+                    </select>
+                    <button id="cmSendBtn" class="cm-send-button" type="submit"
+                            aria-label="Send message">Send <span aria-hidden="true">↗</span>
+                    </button>
+                </div>
+            </form>
+            <p id="cmPrivacyNote" class="cm-privacy-note">
+                AI responses can be inaccurate. Messages are sent to Google Gemini
+                and kept temporarily in server memory for this chat session.
+                Provider data handling depends on service tier; see the
+                <a href="https://aistudio.google.com/docs/terms"
+                   target="_blank" rel="noopener noreferrer">Gemini API terms</a>.
+                Avoid sharing sensitive information.
+            </p>
+        </div>
+
+        <details class="cm-support">
+            <summary>About &amp; support</summary>
+            <p>
+                ContextGap AI helps people find missing details and resolve
+                communication gaps. ContextMate is its general-purpose AI helper.
+            </p>
+            <p>
+                ContextGap AI is an independent project by Emmanuel.
+                Project support is handled by {{ support_name }}.
+            </p>
+            <div class="cm-support-links">
+                {% if github_url %}
+                <a href="{{ github_url }}" target="_blank" rel="noopener noreferrer">
+                    Project on GitHub
+                </a>
+                <a href="{{ github_url.rstrip('/') }}/issues/new"
+                   target="_blank" rel="noopener noreferrer">Report a bug</a>
+                <a href="{{ github_url.rstrip('/') }}/issues/new"
+                   target="_blank" rel="noopener noreferrer">Suggest a feature</a>
+                {% endif %}
+                {% if support_url %}
+                <a href="{{ support_url }}" target="_blank" rel="noopener noreferrer">
+                    Contact project support
+                </a>
+                {% endif %}
+            </div>
+            {% if not github_url and not support_url %}
+            <p>Public support links have not been configured yet.</p>
+            {% endif %}
+            <p class="cm-support-note">
+                These links open a support channel; this chat does not submit
+                reports or forward your conversation.
+            </p>
+        </details>
+    </section>
+
+    <dialog id="cmConsentDialog" class="cm-dialog"
+            aria-labelledby="cmConsentTitle">
+        <form method="dialog" class="cm-dialog-content">
+            <h2 id="cmConsentTitle">Share your analysis with ContextMate?</h2>
+            <p>
+                The original message, summary, clarity estimate, identified gaps,
+                priorities, suggested reply, and confirmed repair details will be
+                sent to Google Gemini with your next chat message. Context remains
+                available for follow-ups until you remove it or the temporary
+                session expires. Nothing is stored permanently by this app.
+            </p>
+            <div class="cm-dialog-actions">
+                <button class="cm-small-button" value="cancel">Cancel</button>
+                <button id="cmConfirmShareBtn" class="cm-send-button"
+                        type="button">Allow Context Bridge</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="cmClearDialog" class="cm-dialog"
+            aria-labelledby="cmClearTitle">
+        <form method="dialog" class="cm-dialog-content">
+            <h2 id="cmClearTitle">Clear this conversation?</h2>
+            <p>
+                This removes the temporary chat history and any shared analysis
+                from this server session.
+            </p>
+            <div class="cm-dialog-actions">
+                <button class="cm-small-button" value="cancel">Keep conversation</button>
+                <button id="cmConfirmClearBtn" class="cm-send-button"
+                        type="button">Clear conversation</button>
+            </div>
+        </form>
+    </dialog>
+
     <footer>
         <p>ContextGap AI © 2026</p>
         <p>Built for a world with clearer communication.</p>
@@ -202,6 +656,7 @@
     </footer>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/contextmate.js') }}"></script>
 
 </body>
 </html>
